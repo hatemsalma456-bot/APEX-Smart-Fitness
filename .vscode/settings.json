@@ -1,0 +1,6 @@
+{
+    "python.analysis.extraPaths": [
+        "./Database"
+    ],
+    "liveServer.settings.multiRootWorkspaceName": "IS Project"
+}
