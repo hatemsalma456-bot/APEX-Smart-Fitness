@@ -68,7 +68,6 @@ def set_user_session(user_data):
     st.session_state["role"] = user_data["role"]
     st.session_state["user"] = user_data
 
-    # Reset temporary page states after login
     st.session_state.pop("initialized", None)
     st.session_state.pop("profile", None)
 
@@ -76,7 +75,6 @@ def set_user_session(user_data):
 # =====================================================
 # CUSTOM DESIGN
 # =====================================================
-
 
 def load_css():
     st.markdown(
@@ -97,8 +95,6 @@ def load_css():
             --muted: #A1A8B3;
             --border: #252D39;
         }
-
-        /* General */
 
         #MainMenu, footer, header {
             visibility: hidden;
@@ -123,8 +119,6 @@ def load_css():
             padding-bottom: 2rem;
         }
 
-        /* Navigation */
-
         .apex-nav {
             display: flex;
             justify-content: space-between;
@@ -145,8 +139,6 @@ def load_css():
             font-size: 12px;
             letter-spacing: 2px;
         }
-
-        /* Hero */
 
         .hero {
             padding: 55px 0 30px 0;
@@ -178,8 +170,6 @@ def load_css():
             line-height: 1.8;
             max-width: 560px;
         }
-
-        /* Forms */
 
         [data-testid="stForm"] {
             background: var(--panel);
@@ -215,8 +205,6 @@ def load_css():
             -webkit-text-fill-color: #777F8C !important;
         }
 
-        /* Buttons */
-
         [data-testid="stFormSubmitButton"] button,
         .stButton > button {
             width: 100%;
@@ -235,8 +223,6 @@ def load_css():
             color: var(--white) !important;
         }
 
-        /* Tabs */
-
         button[data-baseweb="tab"] {
             color: var(--muted) !important;
             font-weight: 600 !important;
@@ -250,8 +236,6 @@ def load_css():
             background: var(--blue) !important;
         }
 
-        /* Selectbox */
-
         [data-baseweb="select"] > div {
             background: #080B11 !important;
             border: 1px solid #303947 !important;
@@ -261,8 +245,6 @@ def load_css():
         [data-baseweb="select"] span {
             color: var(--white) !important;
         }
-
-        /* Authenticated card */
 
         .account-card {
             background: var(--panel);
@@ -291,8 +273,6 @@ def load_css():
             font-size: 14px;
             margin-top: 10px;
         }
-
-        /* Footer */
 
         .apex-footer {
             text-align: center;
@@ -396,19 +376,20 @@ def render_login_form():
                 )
 
                 if success and user_data:
-
                     set_user_session(user_data)
-
                     st.success("Login successful. Welcome to APEX!")
                     st.rerun()
-
                 else:
                     st.error(message or "Invalid username or password.")
 
-            except Exception:
-                st.error(
-                    "Unable to complete login. Please try again later."
-                )
+            except Exception as e:
+                import traceback
+
+                print("AUTH LOGIN ERROR:")
+                traceback.print_exc()
+
+                st.error("Unable to complete login.")
+                st.code(str(e))
 
 
 # =====================================================
@@ -475,10 +456,14 @@ def render_register_form():
                 else:
                     st.error(message)
 
-            except Exception:
-                st.error(
-                    "Unable to create your account. Please try again later."
-                )
+            except Exception as e:
+                import traceback
+
+                print("AUTH REGISTER ERROR:")
+                traceback.print_exc()
+
+                st.error("Unable to create your account.")
+                st.code(str(e))
 
 
 # =====================================================
@@ -533,10 +518,16 @@ def main():
 
     try:
         init_auth_db()
-    except Exception:
-        st.error(
-            "The authentication service could not connect to the database."
-        )
+
+    except Exception as e:
+        import traceback
+
+        print("AUTH DATABASE ERROR:")
+        print(repr(e))
+        traceback.print_exc()
+
+        st.error("Database connection failed.")
+        st.code(str(e))
         st.stop()
 
     load_css()
@@ -550,13 +541,11 @@ def main():
 
     else:
 
-        # Show a one-time success notification after returning to Login.
         flash_message = st.session_state.pop("auth_flash", None)
+
         if flash_message:
             st.toast(flash_message, icon="✅")
 
-        # Navigation buttons (unlike fixed tabs, these can be changed
-        # programmatically after successful registration).
         nav_login, nav_register = st.columns(2)
 
         with nav_login:
