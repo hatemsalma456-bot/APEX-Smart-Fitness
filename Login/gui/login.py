@@ -32,6 +32,8 @@ def init_session_state():
         "name": None,
         "role": None,
         "user": None,
+        "auth_page": "Sign In",
+        "auth_flash": None,
     }
 
     for key, value in defaults.items():
@@ -465,10 +467,11 @@ def render_register_form():
                 )
 
                 if success:
-                    st.success(
-                        "Your account has been created successfully. "
-                        "You can now sign in."
+                    st.session_state["auth_page"] = "Sign In"
+                    st.session_state["auth_flash"] = (
+                        "Account created successfully! Please sign in."
                     )
+                    st.rerun()
                 else:
                     st.error(message)
 
@@ -547,15 +550,41 @@ def main():
 
     else:
 
-        tab_login, tab_register = st.tabs(
-            ["Sign In", "Create Account"]
-        )
+        # Show a one-time success notification after returning to Login.
+        flash_message = st.session_state.pop("auth_flash", None)
+        if flash_message:
+            st.toast(flash_message, icon="✅")
 
-        with tab_login:
-            render_login_form()
+        # Navigation buttons (unlike fixed tabs, these can be changed
+        # programmatically after successful registration).
+        nav_login, nav_register = st.columns(2)
 
-        with tab_register:
+        with nav_login:
+            if st.button(
+                "Sign In",
+                key="show_login",
+                use_container_width=True,
+                type="primary" if st.session_state["auth_page"] == "Sign In" else "secondary",
+            ):
+                st.session_state["auth_page"] = "Sign In"
+                st.rerun()
+
+        with nav_register:
+            if st.button(
+                "Create Account",
+                key="show_register",
+                use_container_width=True,
+                type="primary" if st.session_state["auth_page"] == "Create Account" else "secondary",
+            ):
+                st.session_state["auth_page"] = "Create Account"
+                st.rerun()
+
+        st.write("")
+
+        if st.session_state["auth_page"] == "Create Account":
             render_register_form()
+        else:
+            render_login_form()
 
     render_footer()
 
