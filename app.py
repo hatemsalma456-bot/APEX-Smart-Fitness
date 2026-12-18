@@ -1,3 +1,6 @@
+import os
+os.environ["DATABASE_MODE"] = "postgres"
+
 
 from pathlib import Path
 import streamlit as st
