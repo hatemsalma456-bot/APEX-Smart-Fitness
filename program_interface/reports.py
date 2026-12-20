@@ -157,3 +157,8 @@ def reports_page():
         st.divider()
 
         
+
+    except Exception as exc:
+
+        st.error("Could not generate reports.")
+        st.exception(exc)
