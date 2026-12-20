@@ -5,6 +5,28 @@ import streamlit as st
 from Database.db_utils import query_df
 
 
+# ================= REPORT 1 =================
+
+def get_goal_report():
+    """Count fitness profiles by fitness goal."""
+
+    return query_df(
+        """
+        SELECT
+            COALESCE(
+                NULLIF(TRIM(fitness_goal), ''),
+                'Not specified'
+            ) AS goal,
+            COUNT(*) AS profile_count
+
+        FROM fitness_profiles
+
+        GROUP BY goal
+
+        ORDER BY profile_count DESC
+        """
+    )
+
 
 # ================= REPORT 2 =================
 
@@ -134,31 +156,4 @@ def reports_page():
 
         st.divider()
 
-        # ================= DOWNLOAD REPORTS =================
-
-        d1, d2 = st.columns(2)
-
-        d1.download_button(
-            "Download goals report (CSV)",
-            goals.to_csv(index=False).encode("utf-8"),
-            file_name="fitness_profiles_by_goal.csv",
-            mime="text/csv",
-            use_container_width=True
-        )
-
-        d2.download_button(
-            "Download training-days report (CSV)",
-            days.to_csv(index=False).encode("utf-8"),
-            file_name="workout_plans_by_training_days.csv",
-            mime="text/csv",
-            use_container_width=True
-        )
-
-        st.caption(
-            "Reports show database statistics only."
-        )
-
-    except Exception as exc:
-
-        st.error("Could not generate reports.")
-        st.exception(exc)
+        
