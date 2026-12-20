@@ -1,5 +1,7 @@
-
 import streamlit as st
+
+
+#إزالة المسافات البادئة المشتركة
 from textwrap import dedent
 
 

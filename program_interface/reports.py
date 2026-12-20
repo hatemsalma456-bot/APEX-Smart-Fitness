@@ -5,28 +5,6 @@ import streamlit as st
 from Database.db_utils import query_df
 
 
-# ================= REPORT 1 =================
-
-def get_goal_report():
-    """Count fitness profiles by fitness goal."""
-
-    return query_df(
-        """
-        SELECT
-            COALESCE(
-                NULLIF(TRIM(fitness_goal), ''),
-                'Not specified'
-            ) AS goal,
-            COUNT(*) AS profile_count
-
-        FROM fitness_profiles
-
-        GROUP BY goal
-
-        ORDER BY profile_count DESC
-        """
-    )
-
 
 # ================= REPORT 2 =================
 
