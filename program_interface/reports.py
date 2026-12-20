@@ -156,7 +156,29 @@ def reports_page():
 
         st.divider()
 
-        
+        # ================= DOWNLOAD REPORTS =================
+
+        d1, d2 = st.columns(2)
+
+        d1.download_button(
+            "Download goals report (CSV)",
+            goals.to_csv(index=False).encode("utf-8"),
+            file_name="fitness_profiles_by_goal.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+
+        d2.download_button(
+            "Download training-days report (CSV)",
+            days.to_csv(index=False).encode("utf-8"),
+            file_name="workout_plans_by_training_days.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+
+        st.caption(
+            "Reports show database statistics only."
+        )
 
     except Exception as exc:
 
